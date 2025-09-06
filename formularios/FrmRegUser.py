@@ -1,52 +1,40 @@
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import ttk
 from usuario.Usuario import Usuario
 
-class FrmRegUser(tk.Frame):  
-    def __init__(self, master, show_login_callback, usuarios):
-        super().__init__(master)  
-        self.master = master
-        self.show_login_callback = show_login_callback
-        self.usuarios = usuarios
-        self.create_widgets()
+class FrmRegUser(tk.Frame):
+    def __init__(self, master, volver_login):
+        super().__init__(master)
+        self.volver_login = volver_login
 
-    def create_widgets(self):
-        self.nombre_label = tk.Label(self, text="Nombre:")
-        self.nombre_label.pack()
-        self.nombre_entry = tk.Entry(self)
-        self.nombre_entry.pack()
+        tk.Label(self, text="Registro de Usuario", font=("Arial", 14, "bold")).pack(pady=10)
 
-        self.apellidos_label = tk.Label(self, text="Apellidos:")
-        self.apellidos_label.pack()
-        self.apellidos_entry = tk.Entry(self)
-        self.apellidos_entry.pack()
+        
+        self.entry_nombre = self._crear_entry("Nombre")
+        self.entry_apellidos = self._crear_entry("Apellidos")
+        self.entry_email = self._crear_entry("Email")
+        self.entry_nickname = self._crear_entry("Nickname")
+        self.entry_clave = self._crear_entry("Clave", show="*")
 
-        self.email_label = tk.Label(self, text="Email:")
-        self.email_label.pack()
-        self.email_entry = tk.Entry(self)
-        self.email_entry.pack()
+        
+        ttk.Button(self, text="Guardar", command=self.guardar_usuario).pack(pady=5)
+        ttk.Button(self, text="Volver", command=self.volver_login).pack()
 
-        self.nickname_label = tk.Label(self, text="Nickname:")
-        self.nickname_label.pack()
-        self.nickname_entry = tk.Entry(self)
-        self.nickname_entry.pack()
+    def _crear_entry(self, texto, show=None):
+        tk.Label(self, text=texto).pack()
+        entry = tk.Entry(self, show=show) if show else tk.Entry(self)
+        entry.pack()
+        return entry
 
-        self.clave_label = tk.Label(self, text="Clave:")
-        self.clave_label.pack()
-        self.clave_entry = tk.Entry(self, show="*")
-        self.clave_entry.pack()
+    def guardar_usuario(self):
+        nombre = self.entry_nombre.get()
+        apellidos = self.entry_apellidos.get()
+        email = self.entry_email.get()
+        nickname = self.entry_nickname.get()
+        clave = self.entry_clave.get()
 
-        self.registrar_button = tk.Button(self, text="Registrar", command=self.registrar_usuario)
-        self.registrar_button.pack()
-
-    def registrar_usuario(self):
-        nombre = self.nombre_entry.get()
-        apellidos = self.apellidos_entry.get()
-        email = self.email_entry.get()
-        nickname = self.nickname_entry.get()
-        clave = self.clave_entry.get()
-        Usuario.guardarUsuario(nombre, apellidos, email, nickname, clave, self.usuarios)
-        messagebox.showinfo("Éxito", "Usuario registrado con éxito.")
-        self.show_login_callback()
-
-
+        if nombre and apellidos and email and nickname and clave:
+            Usuario.guardarUsuario(nombre, apellidos, email, nickname, clave)
+            tk.Label(self, text="Usuario registrado con éxito ✅", fg="green").pack()
+        else:
+            tk.Label(self, text="Complete todos los campos ❌", fg="red").pack()

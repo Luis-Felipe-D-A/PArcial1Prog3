@@ -1,48 +1,31 @@
 import tkinter as tk
-from tkinter import messagebox
 from usuario.Usuario import Usuario
-from formularios.FrmDashboard import FrmDashboard
 
-class FrmLogin(tk.Frame):  # Asegúrate de heredar de tk.Frame
-    def __init__(self, master, show_register_callback, usuarios):
-        super().__init__(master)  # Llamamos al constructor de la clase base (tk.Frame)
-        self.master = master
-        self.show_register_callback = show_register_callback
-        self.usuarios = usuarios
-        self.create_widgets()
+class FrmLogin(tk.Frame):
+    def __init__(self, master, go_register, go_dashboard):
+        super().__init__(master)
+        self.go_register = go_register
+        self.go_dashboard = go_dashboard
 
-    def create_widgets(self):
-        self.nickname_label = tk.Label(self, text="Nickname:")
-        self.nickname_label.pack()
-        self.nickname_entry = tk.Entry(self)
-        self.nickname_entry.pack()
+        tk.Label(self, text="Iniciar Sesión", font=("Arial", 14, "bold")).pack(pady=10)
 
-        self.clave_label = tk.Label(self, text="Clave:")
-        self.clave_label.pack()
-        self.clave_entry = tk.Entry(self, show="*")
-        self.clave_entry.pack()
+        self.entry_nick = self._crear_entry("Usuario")
+        self.entry_pass = self._crear_entry("Clave", show="*")
 
-        self.ingresar_button = tk.Button(self, text="Ingresar", command=self.ingresar_usuario)
-        self.ingresar_button.pack()
+        tk.Button(self, text="Ingresar", command=self.login).pack(pady=5)
+        tk.Button(self, text="Registrarse", command=self.go_register).pack()
 
-        self.registrar_button = tk.Button(self, text="Registrar", command=self.show_register_callback)
-        self.registrar_button.pack()
+    def _crear_entry(self, texto, show=None):
+        tk.Label(self, text=texto).pack()
+        entry = tk.Entry(self, show=show) if show else tk.Entry(self)
+        entry.pack()
+        return entry
 
-    def ingresar_usuario(self):
-        nickname = self.nickname_entry.get()
-        clave = self.clave_entry.get()
-        usuario = Usuario.validarUsuario(nickname, clave, self.usuarios)
+    def login(self):
+        nickname = self.entry_nick.get()
+        clave = self.entry_pass.get()
+        usuario = Usuario.validarUsuario(nickname, clave)
         if usuario:
-            messagebox.showinfo("Bienvenido", f"Bienvenido {usuario.nombre} {usuario.apellidos}")
-            self.show_dashboard(usuario)
+            self.go_dashboard(usuario)
         else:
-            messagebox.showerror("Error", "Usuario o clave incorrectos.")
-
-    def show_dashboard(self, usuario):
-        self.master.pack_forget()
-        FrmDashboard(self.master, usuario).display()
-
-    def show_dashboard(self, usuario):
-        self.master.pack_forget()
-        FrmDashboard(self.master, usuario).display()
-
+            tk.Label(self, text="Usuario o clave incorrectos ❌", fg="red").pack()
